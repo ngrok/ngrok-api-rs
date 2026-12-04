@@ -4,20 +4,20 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/actions.yml':
-        - 'actions/checkout@v2.8.0'
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/ci.yml':
         - 'actions-rs/cargo@v1.0.3'
         - 'actions-rs/toolchain@v1.0.7'
-        - 'actions/cache@v3'
-        - 'actions/checkout@v2.8.0'
-        - 'actions/github-script@v6'
+        - 'actions/cache@v6'
+        - 'actions/checkout@v7.0.1'
+        - 'actions/github-script@v9'
         - 'jrobsonchase/direnv-action@v0.7'
     '.github/workflows/release.yml':
         - 'actions-rs/cargo@v1.0.3'
-        - 'actions/checkout@v2.8.0'
+        - 'actions/checkout@v7.0.1'
         - 'jrobsonchase/direnv-action@v0.7'
     '.github/workflows/stale-issue.yml':
-        - 'actions/stale@v5.2.1'
+        - 'actions/stale@v11.0.0'
 dependencies:
     'actions-rs/cargo@v1.0.3':
         ref: 'v1.0.3'
@@ -34,19 +34,24 @@ dependencies:
         commit: 'sha1-6f8efc29b200d32929f49075959781ed54ec270c'
         owner_id: 44036562
         repo_id: 215566462
-    'actions/checkout@v2.8.0':
-        ref: 'v2.8.0'
-        commit: 'sha1-0717577d45739eb3c851188b29f50ed6c0b2194e'
+    'actions/cache@v6':
+        ref: 'v6'
+        commit: 'sha1-55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        owner_id: 44036562
+        repo_id: 215566462
+    'actions/checkout@v7.0.1':
+        ref: 'v7.0.1'
+        commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/github-script@v6':
-        ref: 'v6'
-        commit: 'sha1-d7906e4ad0b1822421a7e6a35d5ca353c962f410'
+    'actions/github-script@v9':
+        ref: 'v9'
+        commit: 'sha1-3a2844b7e9c422d3c10d287c895573f7108da1b3'
         owner_id: 44036562
         repo_id: 205262760
-    'actions/stale@v5.2.1':
-        ref: 'v5.2.1'
-        commit: 'sha1-f7176fd3007623b69d27091f9b9d4ab7995f0a06'
+    'actions/stale@v11.0.0':
+        ref: 'v11.0.0'
+        commit: 'sha1-4391f3da665fdf50b6810c1a66712fb9ba21aa93'
         owner_id: 44036562
         repo_id: 200437066
     'cachix/install-nix-action@v18':
