@@ -92,6 +92,66 @@ pub struct AbuseReportCreate {
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct PersonalAccessTokenCreate {
+    /// human-readable description of this token. Optional, max 255 bytes.
+    pub description: String,
+    /// optional expiration time for this token. If unset the token does not expire.
+    pub expires_at: Option<String>,
+    /// scopes this token can use, for example `["endpoints:read"]`. Each must be a
+    /// scope you can grant.
+    pub scopes: Vec<String>,
+    /// optional rules that limit what this token can reach. `bind:` rules limit the
+    /// endpoints its agent can start. `traffic_policy:deny` stops its agent from
+    /// setting a traffic policy. The acl doesn't limit the API calls the token's scopes
+    /// allow.
+    pub acl: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct PersonalAccessToken {
+    /// unique identifier of the access token
+    pub id: String,
+    /// URI of this access token API resource
+    pub uri: String,
+    /// human-readable description of this token
+    pub description: Option<String>,
+    /// opaque bearer token secret. **Only present in the Create response.**
+    pub token: Option<String>,
+    /// timestamp when the token was created, RFC 3339 format
+    pub created_at: String,
+    /// optional expiration time, RFC 3339 format. Omitted if the token does not expire.
+    pub expires_at: Option<String>,
+    /// optional timestamp when the token was revoked, RFC 3339 format. Omitted if not
+    /// revoked.
+    pub revoked_at: Option<String>,
+    /// scopes this token was granted. Effective access is also limited by the owner's
+    /// current role.
+    pub scopes: Vec<String>,
+    /// rules that limit what this token can reach. Empty if the token has no acl.
+    pub acl: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct PersonalAccessTokenUpdate {
+    /// unique identifier of the access token to update
+    pub id: String,
+    /// human-readable description of this token. Optional, max 255 bytes.
+    pub description: Option<String>,
+    /// replaces the token's scopes. Omit to keep them.
+    pub scopes: Option<Vec<String>>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct PersonalAccessTokenList {
+    /// list of access tokens visible to the authenticated account
+    pub tokens: Vec<PersonalAccessToken>,
+    /// URI of the access token API resource list
+    pub uri: String,
+    /// URI for the next page of results, or null if there are no more pages.
+    pub next_page_uri: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct AgentIngressCreate {
     /// human-readable description of the use of this Agent Ingress. optional, max 255
     /// bytes.
@@ -301,15 +361,15 @@ pub struct BrowserSession {
 pub struct UserAgent {
     /// raw User-Agent request header
     pub raw: String,
-    /// browser name (e.g. Chrome)
+    /// browser name (for example, Chrome)
     pub browser_name: String,
-    /// browser version (e.g. 102)
+    /// browser version (for example, 102)
     pub browser_version: String,
-    /// type of device (e.g. Desktop)
+    /// type of device (for example, Desktop)
     pub device_type: String,
-    /// operating system name (e.g. MacOS)
+    /// operating system name (for example, MacOS)
     pub os_name: String,
-    /// operating system version (e.g. 10.15.7)
+    /// operating system version (for example, 10.15.7)
     pub os_version: String,
 }
 
@@ -361,9 +421,9 @@ pub struct ApplicationUserList {
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct IdentityProvider {
-    /// name of the identity provider (e.g. Google)
+    /// name of the identity provider (for example, Google)
     pub name: String,
-    /// URL of the identity provider (e.g. https://accounts.google.com)
+    /// URL of the identity provider (for example, https://accounts.google.com)
     pub url: String,
 }
 
@@ -582,7 +642,7 @@ pub struct TunnelGroupBackend {
     pub description: String,
     /// arbitrary user-defined machine-readable data of this backend. Optional
     pub metadata: String,
-    /// labels to watch for tunnels on, e.g. app->foo, dc->bar
+    /// labels to watch for tunnels on, for example app->foo, dc->bar
     pub labels: HashMap<String, String>,
     /// tunnels matching this backend
     pub tunnels: Vec<Ref>,
@@ -594,7 +654,7 @@ pub struct TunnelGroupBackendCreate {
     pub description: String,
     /// arbitrary user-defined machine-readable data of this backend. Optional
     pub metadata: String,
-    /// labels to watch for tunnels on, e.g. app->foo, dc->bar
+    /// labels to watch for tunnels on, for example app->foo, dc->bar
     pub labels: HashMap<String, String>,
 }
 
@@ -605,7 +665,7 @@ pub struct TunnelGroupBackendUpdate {
     pub description: Option<String>,
     /// arbitrary user-defined machine-readable data of this backend. Optional
     pub metadata: Option<String>,
-    /// labels to watch for tunnels on, e.g. app->foo, dc->bar
+    /// labels to watch for tunnels on, for example app->foo, dc->bar
     pub labels: HashMap<String, String>,
 }
 
@@ -670,11 +730,11 @@ pub struct WeightedBackendList {
 pub struct BotUser {
     /// unique API key resource identifier
     pub id: String,
-    /// URI to the API resource of this bot user
+    /// URI to the API resource of this service user
     pub uri: String,
-    /// human-readable name used to identify the bot
+    /// human-readable name used to identify the service user
     pub name: String,
-    /// whether or not the bot is active
+    /// whether or not the service user is active
     pub active: bool,
     /// timestamp when the api key was created, RFC 3339 format
     pub created_at: String,
@@ -682,26 +742,26 @@ pub struct BotUser {
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct BotUserCreate {
-    /// human-readable name used to identify the bot
+    /// human-readable name used to identify the service user
     pub name: String,
-    /// whether or not the bot is active
+    /// whether or not the service user is active
     pub active: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct BotUserUpdate {
     pub id: String,
-    /// human-readable name used to identify the bot
+    /// human-readable name used to identify the service user
     pub name: Option<String>,
-    /// whether or not the bot is active
+    /// whether or not the service user is active
     pub active: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct BotUserList {
-    /// the list of all bot users on this account
+    /// the list of all service users on this account
     pub bot_users: Vec<BotUser>,
-    /// URI of the bot users list API resource
+    /// URI of the service users list API resource
     pub uri: String,
     /// URI of the next page, or null if there is no next page
     pub next_page_uri: Option<String>,
@@ -778,17 +838,21 @@ pub struct CredentialCreate {
     /// 4096 bytes.
     pub metadata: String,
     /// optional list of ACL rules. If unspecified, the credential will have no
-    /// restrictions. The only allowed ACL rule at this time is the `bind` rule. The
-    /// `bind` rule allows the caller to restrict what domains, addresses, and labels
-    /// the token is allowed to bind. For example, to allow the token to open a tunnel
-    /// on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`.
-    /// Bind rules for domains may specify a leading wildcard to match multiple domains
-    /// with a common suffix. For example, you may specify a rule of
-    /// `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
+    /// restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny`
+    /// rule. The `bind` rule allows the caller to restrict what domains, addresses, and
+    /// labels the token is allowed to bind. For example, to allow the token to open a
+    /// tunnel on example.ngrok.io your ACL would include the rule
+    /// `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard
+    /// to match multiple domains with a common suffix. For example, you may specify a
+    /// rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
     /// `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or
     /// value to match multiple labels. For example, you may specify a rule of
-    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'`
-    /// is equivalent to no acl at all and will explicitly permit all actions.
+    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. The
+    /// `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its
+    /// agent endpoints. Without it, an agent can use a Traffic Policy to forward
+    /// traffic to any other endpoint in the account. This is true even when `bind`
+    /// rules restrict the endpoints it can create. A rule of `'*'` permits all binds.
+    /// It does not override `traffic_policy:deny`.
     pub acl: Vec<String>,
     /// If supplied at credential creation, ownership will be assigned to the specified
     /// User or Service User. Only admins may specify an owner other than themselves.
@@ -807,17 +871,21 @@ pub struct CredentialUpdate {
     /// 4096 bytes.
     pub metadata: Option<String>,
     /// optional list of ACL rules. If unspecified, the credential will have no
-    /// restrictions. The only allowed ACL rule at this time is the `bind` rule. The
-    /// `bind` rule allows the caller to restrict what domains, addresses, and labels
-    /// the token is allowed to bind. For example, to allow the token to open a tunnel
-    /// on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`.
-    /// Bind rules for domains may specify a leading wildcard to match multiple domains
-    /// with a common suffix. For example, you may specify a rule of
-    /// `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
+    /// restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny`
+    /// rule. The `bind` rule allows the caller to restrict what domains, addresses, and
+    /// labels the token is allowed to bind. For example, to allow the token to open a
+    /// tunnel on example.ngrok.io your ACL would include the rule
+    /// `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard
+    /// to match multiple domains with a common suffix. For example, you may specify a
+    /// rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
     /// `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or
     /// value to match multiple labels. For example, you may specify a rule of
-    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'`
-    /// is equivalent to no acl at all and will explicitly permit all actions.
+    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. The
+    /// `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its
+    /// agent endpoints. Without it, an agent can use a Traffic Policy to forward
+    /// traffic to any other endpoint in the account. This is true even when `bind`
+    /// rules restrict the endpoints it can create. A rule of `'*'` permits all binds.
+    /// It does not override `traffic_policy:deny`.
     pub acl: Option<Vec<String>>,
 }
 
@@ -840,17 +908,21 @@ pub struct Credential {
     /// creation, otherwise it is null.**
     pub token: Option<String>,
     /// optional list of ACL rules. If unspecified, the credential will have no
-    /// restrictions. The only allowed ACL rule at this time is the `bind` rule. The
-    /// `bind` rule allows the caller to restrict what domains, addresses, and labels
-    /// the token is allowed to bind. For example, to allow the token to open a tunnel
-    /// on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`.
-    /// Bind rules for domains may specify a leading wildcard to match multiple domains
-    /// with a common suffix. For example, you may specify a rule of
-    /// `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
+    /// restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny`
+    /// rule. The `bind` rule allows the caller to restrict what domains, addresses, and
+    /// labels the token is allowed to bind. For example, to allow the token to open a
+    /// tunnel on example.ngrok.io your ACL would include the rule
+    /// `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard
+    /// to match multiple domains with a common suffix. For example, you may specify a
+    /// rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
     /// `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or
     /// value to match multiple labels. For example, you may specify a rule of
-    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'`
-    /// is equivalent to no acl at all and will explicitly permit all actions.
+    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. The
+    /// `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its
+    /// agent endpoints. Without it, an agent can use a Traffic Policy to forward
+    /// traffic to any other endpoint in the account. This is true even when `bind`
+    /// rules restrict the endpoints it can create. A rule of `'*'` permits all binds.
+    /// It does not override `traffic_policy:deny`.
     pub acl: Vec<String>,
     /// If supplied at credential creation, ownership will be assigned to the specified
     /// User or Service User. Only admins may specify an owner other than themselves.
@@ -1066,7 +1138,7 @@ pub struct EndpointOAuthGitHub {
     pub client_secret: Option<String>,
     /// a list of provider-specific OAuth scopes with the permissions your OAuth app
     /// would like to ask for. these may not be set if you are using the ngrok-managed
-    /// oauth app (i.e. you must pass both `client_id` and `client_secret` to set
+    /// oauth app (that is, you must pass both `client_id` and `client_secret` to set
     /// scopes)
     pub scopes: Option<Vec<String>>,
     /// a list of email addresses of users authenticated by identity provider who are
@@ -1077,7 +1149,7 @@ pub struct EndpointOAuthGitHub {
     pub email_domains: Option<Vec<String>>,
     /// a list of github teams identifiers. users will be allowed access to the endpoint
     /// if they are a member of any of these teams. identifiers should be in the 'slug'
-    /// format qualified with the org name, e.g. `org-name/team-name`
+    /// format qualified with the org name, for example `org-name/team-name`
     pub teams: Option<Vec<String>>,
     /// a list of github org identifiers. users who are members of any of the listed
     /// organizations will be allowed access. identifiers should be the organization's
@@ -1099,7 +1171,7 @@ pub struct EndpointOAuthFacebook {
     pub client_secret: Option<String>,
     /// a list of provider-specific OAuth scopes with the permissions your OAuth app
     /// would like to ask for. these may not be set if you are using the ngrok-managed
-    /// oauth app (i.e. you must pass both `client_id` and `client_secret` to set
+    /// oauth app (that is, you must pass both `client_id` and `client_secret` to set
     /// scopes)
     pub scopes: Vec<String>,
     /// a list of email addresses of users authenticated by identity provider who are
@@ -1124,7 +1196,7 @@ pub struct EndpointOAuthMicrosoft {
     pub client_secret: Option<String>,
     /// a list of provider-specific OAuth scopes with the permissions your OAuth app
     /// would like to ask for. these may not be set if you are using the ngrok-managed
-    /// oauth app (i.e. you must pass both `client_id` and `client_secret` to set
+    /// oauth app (that is, you must pass both `client_id` and `client_secret` to set
     /// scopes)
     pub scopes: Vec<String>,
     /// a list of email addresses of users authenticated by identity provider who are
@@ -1149,7 +1221,7 @@ pub struct EndpointOAuthGoogle {
     pub client_secret: Option<String>,
     /// a list of provider-specific OAuth scopes with the permissions your OAuth app
     /// would like to ask for. these may not be set if you are using the ngrok-managed
-    /// oauth app (i.e. you must pass both `client_id` and `client_secret` to set
+    /// oauth app (that is, you must pass both `client_id` and `client_secret` to set
     /// scopes)
     pub scopes: Vec<String>,
     /// a list of email addresses of users authenticated by identity provider who are
@@ -1217,12 +1289,12 @@ pub struct EndpointSAML {
     /// The full XML IdP EntityDescriptor. Your IdP may provide this to you as a a file
     /// to download or as a URL.
     pub idp_metadata: String,
-    /// If true, indicates that whenever we redirect a user to the IdP for
+    /// If true, indicates that whenever ngrok redirects a user to the IdP for
     /// authentication that the IdP must prompt the user for authentication credentials
     /// even if the user already has a valid session with the IdP.
     pub force_authn: bool,
-    /// If true, the IdP may initiate a login directly (e.g. the user does not need to
-    /// visit the endpoint first and then be redirected). The IdP should set the
+    /// If true, the IdP may initiate a login directly (for example, the user does not
+    /// need to visit the endpoint first and then be redirected). The IdP should set the
     /// `RelayState` parameter to the target URL of the resource they want the user to
     /// be redirected to after the SAML login assertion has been processed.
     pub allow_idp_initiated: Option<bool>,
@@ -1243,7 +1315,7 @@ pub struct EndpointSAML {
     pub single_logout_url: String,
     /// PEM-encoded x.509 certificate of the key pair that is used to sign all SAML
     /// requests that the ngrok SP makes to the IdP. Many IdPs do not support request
-    /// signing verification, but we highly recommend specifying this in the IdP's
+    /// signing verification, but ngrok highly recommends specifying this in the IdP's
     /// configuration if it is supported.
     pub request_signing_certificate_pem: String,
     /// A public URL where the SP's metadata is hosted. If an IdP supports dynamic
@@ -1277,12 +1349,12 @@ pub struct EndpointSAMLMutate {
     /// The full XML IdP EntityDescriptor. Your IdP may provide this to you as a a file
     /// to download or as a URL.
     pub idp_metadata: String,
-    /// If true, indicates that whenever we redirect a user to the IdP for
+    /// If true, indicates that whenever ngrok redirects a user to the IdP for
     /// authentication that the IdP must prompt the user for authentication credentials
     /// even if the user already has a valid session with the IdP.
     pub force_authn: bool,
-    /// If true, the IdP may initiate a login directly (e.g. the user does not need to
-    /// visit the endpoint first and then be redirected). The IdP should set the
+    /// If true, the IdP may initiate a login directly (for example, the user does not
+    /// need to visit the endpoint first and then be redirected). The IdP should set the
     /// `RelayState` parameter to the target URL of the resource they want the user to
     /// be redirected to after the SAML login assertion has been processed.
     pub allow_idp_initiated: Option<bool>,
@@ -1361,7 +1433,7 @@ pub struct EndpointTrafficPolicy {
     /// `true` if the module will be applied to traffic, `false` to disable. default
     /// `true` if unspecified
     pub enabled: Option<bool>,
-    /// the traffic policy that should be applied to the traffic on your endpoint.
+    /// the Traffic Policy that should be applied to the traffic on your endpoint.
     pub value: String,
 }
 
@@ -1411,7 +1483,7 @@ pub struct HTTPSEdgeRouteCreate {
     /// websocket to tcp adapter configuration or `null`
     pub websocket_tcp_converter: Option<EndpointWebsocketTCPConverter>,
     pub user_agent_filter: Option<EndpointUserAgentFilter>,
-    /// the traffic policy associated with this edge or null
+    /// the Traffic Policy associated with this edge or null
     pub traffic_policy: Option<EndpointTrafficPolicy>,
 }
 
@@ -1455,7 +1527,7 @@ pub struct HTTPSEdgeRouteUpdate {
     /// websocket to tcp adapter configuration or `null`
     pub websocket_tcp_converter: Option<EndpointWebsocketTCPConverter>,
     pub user_agent_filter: Option<EndpointUserAgentFilter>,
-    /// the traffic policy associated with this edge or null
+    /// the Traffic Policy associated with this edge or null
     pub traffic_policy: Option<EndpointTrafficPolicy>,
 }
 
@@ -1503,7 +1575,7 @@ pub struct HTTPSEdgeRoute {
     /// websocket to tcp adapter configuration or `null`
     pub websocket_tcp_converter: Option<EndpointWebsocketTCPConverter>,
     pub user_agent_filter: Option<EndpointUserAgentFilter>,
-    /// the traffic policy associated with this edge or null
+    /// the Traffic Policy associated with this edge or null
     pub traffic_policy: Option<EndpointTrafficPolicy>,
 }
 
@@ -1722,7 +1794,7 @@ pub struct TCPEdgeCreate {
     /// edge modules
     pub backend: Option<EndpointBackendMutate>,
     pub ip_restriction: Option<EndpointIPPolicyMutate>,
-    /// the traffic policy associated with this edge or null
+    /// the Traffic Policy associated with this edge or null
     pub traffic_policy: Option<EndpointTrafficPolicy>,
 }
 
@@ -1741,7 +1813,7 @@ pub struct TCPEdgeUpdate {
     /// edge modules
     pub backend: Option<EndpointBackendMutate>,
     pub ip_restriction: Option<EndpointIPPolicyMutate>,
-    /// the traffic policy associated with this edge or null
+    /// the Traffic Policy associated with this edge or null
     pub traffic_policy: Option<EndpointTrafficPolicy>,
 }
 
@@ -1764,7 +1836,7 @@ pub struct TCPEdge {
     /// edge modules
     pub backend: Option<EndpointBackend>,
     pub ip_restriction: Option<EndpointIPPolicy>,
-    /// the traffic policy associated with this edge or null
+    /// the Traffic Policy associated with this edge or null
     pub traffic_policy: Option<EndpointTrafficPolicy>,
 }
 
@@ -1793,7 +1865,7 @@ pub struct TLSEdgeCreate {
     pub ip_restriction: Option<EndpointIPPolicyMutate>,
     pub mutual_tls: Option<EndpointMutualTLSMutate>,
     pub tls_termination: Option<EndpointTLSTermination>,
-    /// the traffic policy associated with this edge or null
+    /// the Traffic Policy associated with this edge or null
     pub traffic_policy: Option<EndpointTrafficPolicy>,
 }
 
@@ -1814,7 +1886,7 @@ pub struct TLSEdgeUpdate {
     pub ip_restriction: Option<EndpointIPPolicyMutate>,
     pub mutual_tls: Option<EndpointMutualTLSMutate>,
     pub tls_termination: Option<EndpointTLSTermination>,
-    /// the traffic policy associated with this edge or null
+    /// the Traffic Policy associated with this edge or null
     pub traffic_policy: Option<EndpointTrafficPolicy>,
 }
 
@@ -1839,7 +1911,7 @@ pub struct TLSEdge {
     pub ip_restriction: Option<EndpointIPPolicy>,
     pub mutual_tls: Option<EndpointMutualTLS>,
     pub tls_termination: Option<EndpointTLSTermination>,
-    /// the traffic policy associated with this edge or null
+    /// the Traffic Policy associated with this edge or null
     pub traffic_policy: Option<EndpointTrafficPolicy>,
 }
 
@@ -1863,7 +1935,7 @@ pub struct Endpoint {
     pub host: String,
     pub port: i64,
     /// whether the endpoint is `ephemeral` (served directly by an agent-initiated
-    /// tunnel) or `edge` (served by an edge) or `cloud (represents a cloud endpoint)`
+    /// tunnel) or `edge` (served by an edge) or `cloud` (represents a Cloud Endpoint)
     pub r#type: String,
     /// user-supplied metadata of the associated tunnel or edge object
     pub metadata: String,
@@ -1885,7 +1957,7 @@ pub struct Endpoint {
     pub url: String,
     /// The ID of the owner (bot or user) that owns this endpoint
     pub principal: Option<Ref>,
-    /// The traffic policy attached to this endpoint
+    /// The Traffic Policy attached to this endpoint
     pub traffic_policy: String,
     /// the bindings associated with this endpoint
     pub bindings: Option<Vec<String>>,
@@ -1913,10 +1985,10 @@ pub struct EndpointList {
 pub struct EndpointCreate {
     /// the url of the endpoint
     pub url: String,
-    /// Type of endpoint. Only 'cloud' is currently supported (represents a cloud
-    /// endpoint). Defaults to 'cloud' if not specified.
+    /// Type of endpoint. Only 'cloud' is currently supported (represents a Cloud
+    /// Endpoint). Defaults to 'cloud' if not specified.
     pub r#type: String,
-    /// The traffic policy attached to this endpoint
+    /// The Traffic Policy attached to this endpoint
     pub traffic_policy: String,
     /// user-supplied description of the associated tunnel
     pub description: Option<String>,
@@ -1935,10 +2007,6 @@ pub struct EndpointListArgs {
     /// Constrains the number of results in the dataset. See the [API
     /// Overview](https://ngrok.com/docs/api/index#pagination) for details.
     pub limit: Option<String>,
-    /// Filter results by endpoint IDs. Deprecated: use `filter` instead.
-    pub id: Vec<String>,
-    /// Filter results by endpoint URLs. Deprecated: use `filter` instead.
-    pub url: Vec<String>,
     /// A CEL expression to filter the list results. Supports logical and comparison
     /// operators to match on fields such as `id`, `metadata`, `created_at`, and more.
     /// See ngrok API Filtering for syntax and field details:
@@ -1952,7 +2020,7 @@ pub struct EndpointUpdate {
     pub id: String,
     /// the url of the endpoint
     pub url: Option<String>,
-    /// The traffic policy attached to this endpoint
+    /// The Traffic Policy attached to this endpoint
     pub traffic_policy: Option<String>,
     /// user-supplied description of the associated tunnel
     pub description: Option<String>,
@@ -2081,6 +2149,14 @@ pub struct EventTargetDatadog {
     pub service: Option<String>,
     /// Datadog site to send event to.
     pub ddsite: Option<String>,
+    /// Hostname of a Datadog-compatible log intake to send events to instead of a
+    /// Datadog site, with an optional path prefix such as intake.example.com/dd. Events
+    /// go to the /api/v2/logs path after the prefix over HTTPS. Set either this or
+    /// ddsite, not both.
+    pub intake_host: Option<String>,
+    /// How to send the API key. dd_api_key (the default) sends the DD-API-KEY header.
+    /// bearer sends an Authorization: Bearer header.
+    pub auth_scheme: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -2427,7 +2503,7 @@ pub struct ReservedAddrCreate {
     /// max 4096 bytes.
     pub metadata: String,
     /// reserve the address in this geographic ngrok datacenter. Optional, default is
-    /// us. (au, eu, ap, us, jp, in, sa)
+    /// `us`. (`au`, `eu`, `ap`, `us`, `jp`, `in`, `sa`)
     pub region: String,
 }
 
@@ -2457,7 +2533,7 @@ pub struct ReservedAddr {
     /// hostname:port of the reserved address that was assigned at creation time
     pub addr: String,
     /// reserve the address in this geographic ngrok datacenter. Optional, default is
-    /// us. (au, eu, ap, us, jp, in, sa)
+    /// `us`. (`au`, `eu`, `ap`, `us`, `jp`, `in`, `sa`)
     pub region: String,
 }
 
@@ -2477,8 +2553,8 @@ pub struct ReservedDomainCreate {
     pub domain: String,
     /// deprecated: With the launch of the ngrok Global Network domains traffic is now
     /// handled globally. This field applied only to endpoints. Note that agents may
-    /// still connect to specific regions. Optional, null by default. (au, eu, ap, us,
-    /// jp, in, sa)
+    /// still connect to specific regions. Optional, null by default. (`au`, `eu`, `ap`,
+    /// `us`, `jp`, `in`, `sa`)
     pub region: String,
     /// human-readable description of what this reserved domain will be used for
     pub description: String,
@@ -2492,8 +2568,7 @@ pub struct ReservedDomainCreate {
     /// null if automatic management is disabled. Optional, mutually exclusive with
     /// `certificate_id`.
     pub certificate_management_policy: Option<ReservedDomainCertPolicy>,
-    /// DNS resolver targets configured for the reserved domain, or empty for "global"
-    /// resolution.
+    /// Region and IP resolution targets configured for the Domain.
     pub resolves_to: Option<Vec<ReservedDomainResolvesToEntry>>,
 }
 
@@ -2512,8 +2587,7 @@ pub struct ReservedDomainUpdate {
     /// null if automatic management is disabled. Optional, mutually exclusive with
     /// `certificate_id`.
     pub certificate_management_policy: Option<ReservedDomainCertPolicy>,
-    /// DNS resolver targets configured for the reserved domain, or empty for "global"
-    /// resolution.
+    /// Region and IP resolution targets configured for the Domain.
     pub resolves_to: Option<Vec<ReservedDomainResolvesToEntry>>,
 }
 
@@ -2534,11 +2608,11 @@ pub struct ReservedDomain {
     pub domain: String,
     /// deprecated: With the launch of the ngrok Global Network domains traffic is now
     /// handled globally. This field applied only to endpoints. Note that agents may
-    /// still connect to specific regions. Optional, null by default. (au, eu, ap, us,
-    /// jp, in, sa)
+    /// still connect to specific regions. Optional, null by default. (`au`, `eu`, `ap`,
+    /// `us`, `jp`, `in`, `sa`)
     pub region: String,
     /// DNS CNAME target for a custom hostname, or null if the reserved domain is a
-    /// subdomain of an ngrok owned domain (e.g. *.ngrok.app)
+    /// subdomain of an ngrok owned domain (for example, *.ngrok.app)
     pub cname_target: Option<String>,
     /// object referencing the TLS certificate used for connections to this domain. This
     /// can be either a user-uploaded certificate, the most recently issued automatic
@@ -2555,8 +2629,7 @@ pub struct ReservedDomain {
     /// non-ngrok reserved domains. Must be null for non-wildcard domains and ngrok
     /// subdomains.
     pub acme_challenge_cname_target: Option<String>,
-    /// DNS resolver targets configured for the reserved domain, or empty for "global"
-    /// resolution.
+    /// Region and IP resolution targets configured for the Domain.
     pub resolves_to: Option<Vec<ReservedDomainResolvesToEntry>>,
 }
 
@@ -2686,6 +2759,10 @@ pub struct ServiceUser {
     pub active: bool,
     /// timestamp when the api key was created, RFC 3339 format
     pub created_at: String,
+    /// roles the service user holds, in a fixed order. Accepts developer,
+    /// developer-readonly, and team-manager. Roles limit the service user's access
+    /// tokens. They do not limit its API keys.
+    pub roles: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -2694,6 +2771,9 @@ pub struct ServiceUserCreate {
     pub name: String,
     /// whether or not the service is active
     pub active: Option<bool>,
+    /// roles the service user holds. Defaults to developer. Any other choice needs a
+    /// plan with role-based access control.
+    pub roles: Option<Vec<String>>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -2703,6 +2783,9 @@ pub struct ServiceUserUpdate {
     pub name: Option<String>,
     /// whether or not the service is active
     pub active: Option<bool>,
+    /// roles that replace the service user's current roles. Any choice other than
+    /// developer needs a plan with role-based access control.
+    pub roles: Option<Vec<String>>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -2782,17 +2865,21 @@ pub struct SSHCredentialCreate {
     /// max 4096 bytes.
     pub metadata: String,
     /// optional list of ACL rules. If unspecified, the credential will have no
-    /// restrictions. The only allowed ACL rule at this time is the `bind` rule. The
-    /// `bind` rule allows the caller to restrict what domains, addresses, and labels
-    /// the token is allowed to bind. For example, to allow the token to open a tunnel
-    /// on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`.
-    /// Bind rules for domains may specify a leading wildcard to match multiple domains
-    /// with a common suffix. For example, you may specify a rule of
-    /// `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
+    /// restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny`
+    /// rule. The `bind` rule allows the caller to restrict what domains, addresses, and
+    /// labels the token is allowed to bind. For example, to allow the token to open a
+    /// tunnel on example.ngrok.io your ACL would include the rule
+    /// `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard
+    /// to match multiple domains with a common suffix. For example, you may specify a
+    /// rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
     /// `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or
     /// value to match multiple labels. For example, you may specify a rule of
-    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'`
-    /// is equivalent to no acl at all and will explicitly permit all actions.
+    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. The
+    /// `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its
+    /// agent endpoints. Without it, an agent can use a Traffic Policy to forward
+    /// traffic to any other endpoint in the account. This is true even when `bind`
+    /// rules restrict the endpoints it can create. A rule of `'*'` permits all binds.
+    /// It does not override `traffic_policy:deny`.
     pub acl: Vec<String>,
     /// the PEM-encoded public key of the SSH keypair that will be used to authenticate
     pub public_key: String,
@@ -2812,17 +2899,21 @@ pub struct SSHCredentialUpdate {
     /// max 4096 bytes.
     pub metadata: Option<String>,
     /// optional list of ACL rules. If unspecified, the credential will have no
-    /// restrictions. The only allowed ACL rule at this time is the `bind` rule. The
-    /// `bind` rule allows the caller to restrict what domains, addresses, and labels
-    /// the token is allowed to bind. For example, to allow the token to open a tunnel
-    /// on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`.
-    /// Bind rules for domains may specify a leading wildcard to match multiple domains
-    /// with a common suffix. For example, you may specify a rule of
-    /// `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
+    /// restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny`
+    /// rule. The `bind` rule allows the caller to restrict what domains, addresses, and
+    /// labels the token is allowed to bind. For example, to allow the token to open a
+    /// tunnel on example.ngrok.io your ACL would include the rule
+    /// `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard
+    /// to match multiple domains with a common suffix. For example, you may specify a
+    /// rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
     /// `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or
     /// value to match multiple labels. For example, you may specify a rule of
-    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'`
-    /// is equivalent to no acl at all and will explicitly permit all actions.
+    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. The
+    /// `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its
+    /// agent endpoints. Without it, an agent can use a Traffic Policy to forward
+    /// traffic to any other endpoint in the account. This is true even when `bind`
+    /// rules restrict the endpoints it can create. A rule of `'*'` permits all binds.
+    /// It does not override `traffic_policy:deny`.
     pub acl: Option<Vec<String>>,
 }
 
@@ -2843,17 +2934,21 @@ pub struct SSHCredential {
     /// the PEM-encoded public key of the SSH keypair that will be used to authenticate
     pub public_key: String,
     /// optional list of ACL rules. If unspecified, the credential will have no
-    /// restrictions. The only allowed ACL rule at this time is the `bind` rule. The
-    /// `bind` rule allows the caller to restrict what domains, addresses, and labels
-    /// the token is allowed to bind. For example, to allow the token to open a tunnel
-    /// on example.ngrok.io your ACL would include the rule `bind:example.ngrok.io`.
-    /// Bind rules for domains may specify a leading wildcard to match multiple domains
-    /// with a common suffix. For example, you may specify a rule of
-    /// `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
+    /// restrictions. ACL rules include the `bind` rule and the `traffic_policy:deny`
+    /// rule. The `bind` rule allows the caller to restrict what domains, addresses, and
+    /// labels the token is allowed to bind. For example, to allow the token to open a
+    /// tunnel on example.ngrok.io your ACL would include the rule
+    /// `bind:example.ngrok.io`. Bind rules for domains may specify a leading wildcard
+    /// to match multiple domains with a common suffix. For example, you may specify a
+    /// rule of `bind:*.example.com` which will allow `x.example.com`, `y.example.com`,
     /// `*.example.com`, etc. Bind rules for labels may specify a wildcard key and/or
     /// value to match multiple labels. For example, you may specify a rule of
-    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. A rule of `'*'`
-    /// is equivalent to no acl at all and will explicitly permit all actions.
+    /// `bind:*=example` which will allow `x=example`, `y=example`, etc. The
+    /// `traffic_policy:deny` rule stops the token from setting a Traffic Policy on its
+    /// agent endpoints. Without it, an agent can use a Traffic Policy to forward
+    /// traffic to any other endpoint in the account. This is true even when `bind`
+    /// rules restrict the endpoints it can create. A rule of `'*'` permits all binds.
+    /// It does not override `traffic_policy:deny`.
     pub acl: Vec<String>,
     /// If supplied at credential creation, ownership will be assigned to the specified
     /// User or Bot. Only admins may specify an owner other than themselves. Defaults to
