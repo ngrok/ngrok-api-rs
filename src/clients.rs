@@ -206,7 +206,7 @@ pub mod personal_access_tokens {
             }
         }
 
-        /// Update the description or scopes of an access token by ID.
+        /// Update the description, scopes, or acl of an access token by ID.
         pub async fn update(
             &self,
             req: &types::PersonalAccessTokenUpdate,
