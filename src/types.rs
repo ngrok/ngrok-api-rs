@@ -101,9 +101,10 @@ pub struct PersonalAccessTokenCreate {
     /// scope you can grant.
     pub scopes: Vec<String>,
     /// optional rules that limit what this token can reach. `bind:` rules limit the
-    /// endpoints its agent can start. `traffic_policy:deny` stops its agent from
-    /// setting a traffic policy. The acl doesn't limit the API calls the token's scopes
-    /// allow.
+    /// endpoints its agent can start. `connect:` rules limit the private endpoints it
+    /// can dial, for example `connect:*.staging.internal`. `traffic_policy:deny` stops
+    /// its agent from setting a Traffic Policy. The acl doesn't limit the API calls the
+    /// token's scopes allow.
     pub acl: Vec<String>,
 }
 
@@ -139,6 +140,9 @@ pub struct PersonalAccessTokenUpdate {
     pub description: Option<String>,
     /// replaces the token's scopes. Omit to keep them.
     pub scopes: Option<Vec<String>>,
+    /// replaces the token's acl rules. Omit to keep them. An empty list removes the
+    /// acl.
+    pub acl: Option<Vec<String>>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
