@@ -1,4 +1,7 @@
 <!-- Code generated for API Clients. DO NOT EDIT. -->
+## 0.13.0
+* In the examples, you can set `NGROK_API_KEY` to an [access token](https://ngrok.com/docs/iam/access-tokens) instead of a legacy API key.
+
 ## 0.12.1
 * Require `webpki-roots` 1.0.10 or later. This drops the distrusted eMudhra root certificate from the roots that `rustls-tls` trusts.
 

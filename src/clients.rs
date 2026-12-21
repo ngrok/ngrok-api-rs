@@ -20,7 +20,7 @@ pub mod abuse_reports {
             Self { c }
         }
 
-        /// Creates a new abuse report which will be reviewed by our system and abuse
+        /// Creates a new abuse report which will be reviewed by the ngrok abuse system and
         /// response team. This API is only available to authorized accounts. Contact
         /// abuse@ngrok.com to request access
         pub async fn create(
@@ -39,6 +39,183 @@ pub mod abuse_reports {
                     &format!("/abuse_reports/{id}", id = id),
                     reqwest::Method::GET,
                     None::<Option<()>>,
+                )
+                .await
+        }
+    }
+}
+
+/// Access tokens are scoped bearer credentials for the ngrok agent, the ngrok
+///  API, and the ngrok MCP server. A token acts as its owner, a user or a
+///  service user, and can use only its scopes, and only while the owner's
+///  current role still grants them. The token value is returned only when it
+///  is created; store it securely.
+pub mod personal_access_tokens {
+    use crate::types;
+    use crate::Error;
+    use futures::{Stream, TryStreamExt};
+
+    /// Access tokens are scoped bearer credentials for the ngrok agent, the ngrok
+    ///  API, and the ngrok MCP server. A token acts as its owner, a user or a
+    ///  service user, and can use only its scopes, and only while the owner's
+    ///  current role still grants them. The token value is returned only when it
+    ///  is created; store it securely.
+    #[derive(Debug, Clone)]
+    pub struct Client {
+        c: crate::Client,
+    }
+    /// Provides streams of pages of [types::PersonalAccessTokenList], or of [types::PersonalAccessToken] directly.
+    pub struct List {
+        c: std::sync::Arc<Client>,
+        req: types::FilteredPaging,
+    }
+
+    impl List {
+        /// Iterate over [types::PersonalAccessTokenList].
+        ///
+        /// See [Tokio Streams](https://tokio.rs/tokio/tutorial/streams)
+        /// documentation for more info on usage.
+        pub async fn pages(
+            self,
+        ) -> impl Stream<Item = Result<types::PersonalAccessTokenList, Error>> + Unpin {
+            struct State {
+                c: std::sync::Arc<Client>,
+                req: types::FilteredPaging,
+                init: bool,
+                cur_uri: Option<String>,
+            }
+
+            let s = State {
+                c: self.c,
+                req: self.req,
+                init: true,
+                cur_uri: None,
+            };
+
+            Box::pin(futures::stream::unfold(s, |s| async move {
+                let page_resp = match (s.init, &s.cur_uri) {
+                    (true, _) => s.c.list_page(&s.req).await,
+                    (false, None) => {
+                        return None;
+                    }
+                    (false, Some(uri)) => s.c.c.get_by_uri(uri).await,
+                };
+                match page_resp {
+                    Err(e) => Some((Err(e), s)),
+                    Ok(page) => {
+                        let next = page.next_page_uri.clone();
+                        Some((
+                            Ok(page),
+                            State {
+                                init: false,
+                                cur_uri: next,
+                                ..s
+                            },
+                        ))
+                    }
+                }
+            }))
+        }
+
+        /// Iterate over [types::PersonalAccessToken] items.
+        ///
+        /// See [Tokio Streams](https://tokio.rs/tokio/tutorial/streams)
+        /// documentation for more info on usage.
+        pub async fn tokens(
+            self,
+        ) -> impl Stream<Item = Result<types::PersonalAccessToken, Error>> + Unpin {
+            self.pages()
+                .await
+                .map_ok(|page| futures::stream::iter(page.tokens.into_iter().map(Ok)))
+                .try_flatten()
+        }
+    }
+
+    impl Client {
+        pub fn new(c: crate::Client) -> Self {
+            Self { c }
+        }
+
+        /// Create a new access token. The token value is returned only in this response and
+        /// can't be retrieved later. If you lose it, create a new token.
+        pub async fn create(
+            &self,
+            req: &types::PersonalAccessTokenCreate,
+        ) -> Result<types::PersonalAccessToken, Error> {
+            self.c
+                .make_request("/access_tokens", reqwest::Method::POST, Some(req))
+                .await
+        }
+
+        /// Delete an access token by ID. The token stops working within about two minutes
+        /// and disappears from Get/List, but is not permanently removed -- it may be
+        /// restored by an ngrok operator as part of a support request. Agents that
+        /// connected with the token disconnect when it stops working, and they cannot
+        /// reconnect with it.
+        pub async fn delete(&self, id: &str) -> Result<(), Error> {
+            self.c
+                .make_request(
+                    &format!("/access_tokens/{id}", id = id),
+                    reqwest::Method::DELETE,
+                    None::<Option<()>>,
+                )
+                .await
+        }
+
+        /// Revoke an access token by ID. The token stops working within about two minutes.
+        /// Unlike Delete, a revoked token remains visible in Get/List responses. Agents
+        /// that connected with the token disconnect when it stops working, and they cannot
+        /// reconnect with it.
+        pub async fn revoke(&self, id: &str) -> Result<(), Error> {
+            self.c
+                .make_request(
+                    &format!("/access_tokens/{id}/revoke", id = id),
+                    reqwest::Method::POST,
+                    Some(&types::Item { id: id.into() }),
+                )
+                .await
+        }
+
+        /// Get an access token by ID.
+        pub async fn get(&self, id: &str) -> Result<types::PersonalAccessToken, Error> {
+            self.c
+                .make_request(
+                    &format!("/access_tokens/{id}", id = id),
+                    reqwest::Method::GET,
+                    None::<Option<()>>,
+                )
+                .await
+        }
+
+        /// Get a single page without pagination. Prefer using list
+        /// which will do pagination for you.
+        pub(crate) async fn list_page(
+            &self,
+            req: &types::FilteredPaging,
+        ) -> Result<types::PersonalAccessTokenList, Error> {
+            self.c
+                .make_request("/access_tokens", reqwest::Method::GET, Some(req))
+                .await
+        }
+
+        /// List all access tokens for this account
+        pub fn list(&self, req: types::FilteredPaging) -> List {
+            List {
+                c: std::sync::Arc::new(self.clone()),
+                req,
+            }
+        }
+
+        /// Update the description or scopes of an access token by ID.
+        pub async fn update(
+            &self,
+            req: &types::PersonalAccessTokenUpdate,
+        ) -> Result<types::PersonalAccessToken, Error> {
+            self.c
+                .make_request(
+                    &format!("/access_tokens/{id}", id = req.id),
+                    reqwest::Method::PATCH,
+                    Some(req),
                 )
                 .await
         }
@@ -197,7 +374,7 @@ pub mod agent_ingresses {
 /// API Keys are used to authenticate to the [ngrok
 ///  API](https://ngrok.com/docs/api#authentication). You may use the API itself
 ///  to provision and manage API Keys but you'll need to provision your first API
-///  key from the [API Keys page](https://dashboard.ngrok.com/api/keys) on your
+///  key from the [API Keys page](https://dashboard.ngrok.com/api-keys) on your
 ///  ngrok.com dashboard.
 pub mod api_keys {
     use crate::types;
@@ -207,7 +384,7 @@ pub mod api_keys {
     /// API Keys are used to authenticate to the [ngrok
     ///  API](https://ngrok.com/docs/api#authentication). You may use the API itself
     ///  to provision and manage API Keys but you'll need to provision your first API
-    ///  key from the [API Keys page](https://dashboard.ngrok.com/api/keys) on your
+    ///  key from the [API Keys page](https://dashboard.ngrok.com/api-keys) on your
     ///  ngrok.com dashboard.
     #[derive(Debug, Clone)]
     pub struct Client {
@@ -1298,7 +1475,7 @@ pub mod endpoints {
             Self { c }
         }
 
-        /// Create an endpoint, currently available only for cloud endpoints
+        /// Create an endpoint, currently available only for Cloud Endpoints
         pub async fn create(&self, req: &types::EndpointCreate) -> Result<types::Endpoint, Error> {
             self.c
                 .make_request("/endpoints", reqwest::Method::POST, Some(req))
@@ -1335,7 +1512,7 @@ pub mod endpoints {
                 .await
         }
 
-        /// Update an Endpoint by ID, currently available only for cloud endpoints
+        /// Update an Endpoint by ID, currently available only for Cloud Endpoints
         pub async fn update(&self, req: &types::EndpointUpdate) -> Result<types::Endpoint, Error> {
             self.c
                 .make_request(
@@ -1346,7 +1523,7 @@ pub mod endpoints {
                 .await
         }
 
-        /// Delete an Endpoint by ID, currently available only for cloud endpoints
+        /// Delete an Endpoint by ID, currently available only for Cloud Endpoints
         pub async fn delete(&self, id: &str) -> Result<(), Error> {
             self.c
                 .make_request(
@@ -2370,7 +2547,7 @@ pub mod reserved_addrs {
 }
 
 /// Reserved Domains are hostnames that you can listen for traffic on. Domains
-///  can be used to listen for http, https or tls traffic. You may use a domain
+///  can be used to listen for http, https, or tls traffic. You may use a domain
 ///  that you own by creating a CNAME record specified in the returned resource.
 ///  This CNAME record points traffic for that domain to ngrok's edge servers.
 pub mod reserved_domains {
@@ -2379,7 +2556,7 @@ pub mod reserved_domains {
     use futures::{Stream, TryStreamExt};
 
     /// Reserved Domains are hostnames that you can listen for traffic on. Domains
-    ///  can be used to listen for http, https or tls traffic. You may use a domain
+    ///  can be used to listen for http, https, or tls traffic. You may use a domain
     ///  that you own by creating a CNAME record specified in the returned resource.
     ///  This CNAME record points traffic for that domain to ngrok's edge servers.
     #[derive(Debug, Clone)]
@@ -3968,6 +4145,9 @@ pub mod vaults {
 impl Client {
     pub fn abuse_reports(&self) -> abuse_reports::Client {
         abuse_reports::Client::new(self.clone())
+    }
+    pub fn personal_access_tokens(&self) -> personal_access_tokens::Client {
+        personal_access_tokens::Client::new(self.clone())
     }
     pub fn agent_ingresses(&self) -> agent_ingresses::Client {
         agent_ingresses::Client::new(self.clone())
